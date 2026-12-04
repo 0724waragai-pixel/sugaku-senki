@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>スウガク戦記</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 中1男子向け。元気でにぎやかだが、数式は正確で読みやすく
+IDEA: 方眼ノートが戦場。落書きの数学記号たちが「ミス」の軍団と戦う
+PICTURE: ノートの城とサボりの塔のバトル、問題画面は大きな数式とキーパッド
+COLOUR and TYPE: 方眼紙の白、青ペン、赤ペン、黄色マーカー／M PLUS Rounded 1c
+LAYOUT: スマホ1カラム、下にタブ、問題中はキーパッドが画面下半分 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ec,#12151c);--card:light-dark(#fffdf6,#1b202a);--ink:light-dark(#1f2533,#e9ecf2);--sub:light-dark(#5b6476,#a3abbb);--line:light-dark(#e2e6ee,#232a37);--blue:light-dark(#2f6fde,#6d9cff);--red:light-dark(#d93b40,#ff6b6f);--mk:#ffd84d;--ok:light-dark(#1f8a4c,#4cd388)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.wrap{max-width:540px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px 20px}
+h1{font-size:26px;line-height:1.1;margin:4px 0 2px;font-weight:800}
+h2{font-size:20px;margin:22px 0 10px;font-weight:800}
+.sub{color:var(--sub);font-size:14px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px;margin:10px 0;box-shadow:3px 3px 0 var(--ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.stat{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:6px 4px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2}.stat span{font-size:12px;color:var(--sub)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;border:1.5px solid var(--ink)}.bar i{display:block;height:100%;background:var(--blue)}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--ink);border-radius:12px;background:var(--card);min-height:44px;padding:8px 14px;font-weight:800;box-shadow:2px 2px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.big{width:100%;font-size:18px;min-height:56px;background:var(--mk);color:#1f2533}
+.mission{display:flex;align-items:center;gap:12px}
+.mission .ck{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:800}
+.mission.done .ck{background:var(--ok);color:#fff;border-color:var(--ok)}
+.mission .tx{flex:1}.mission .tx b{display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;box-shadow:none;border-radius:0;background:none;font-size:13px;min-height:58px;padding:4px}
+nav button[aria-current=true]{color:var(--blue);background:light-dark(#eef3ff,#1d2840)}
+nav svg{display:block;margin:0 auto 2px;width:22px;height:22px}
+/* 問題 */
+.qtop{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.timer{height:12px;border-radius:7px;border:2px solid var(--ink);overflow:hidden;margin:8px 0}.timer i{display:block;height:100%;background:var(--ok);transition:width .1s linear}
+.qexp{font-size:clamp(22px,7vw,32px);font-weight:800;text-align:center;padding:14px 4px;line-height:1.3;word-break:break-word}
+.ansbox{min-height:58px;border:2.5px solid var(--blue);border-radius:14px;background:var(--card);font-size:clamp(20px,6.5vw,28px);font-weight:800;display:flex;align-items:center;padding:6px 12px;word-break:break-all}
+.ansbox:empty::before{content:"答えを入力（ノートで解いてから）";color:var(--sub);font-size:15px;font-weight:500}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.pad button{min-height:52px;font-size:21px;padding:0}
+.pad .v{color:var(--blue)}.pad .go{grid-column:span 2;background:var(--blue);color:#fff;font-size:17px}
+.fb{text-align:center}.fb .mark{font-size:64px;line-height:1;font-weight:800}
+.fb .mark.o{color:var(--ok)}.fb .mark.x{color:var(--red)}
+.stars{color:#e0a100;font-size:22px;letter-spacing:2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;text-align:left;margin:12px 0}.kv dt{color:var(--sub)}.kv dd{margin:0;font-weight:800;word-break:break-word}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;font-size:19px}
+.opt.right{background:var(--ok);color:#fff}.opt.wrong{background:var(--red);color:#fff}
+.ex{background:light-dark(#fff6c2,#3a3410);border-radius:10px;padding:10px;font-weight:800;margin:10px 0}
+/* バトル */
+.fig{position:relative;height:260px;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fbfaf4}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{display:flex;justify-content:space-between;gap:8px;margin:8px 0;align-items:center;flex-wrap:wrap}
+.money{font-weight:800;font-size:18px}
+.units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ubtn{position:relative;padding:4px 2px;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;overflow:hidden}
+.ubtn canvas{width:44px;height:44px}
+.ubtn .cool{position:absolute;left:0;right:0;bottom:0;background:rgba(31,37,51,.35);pointer-events:none}
+.stage{display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0;text-align:left}
+.ov{position:fixed;inset:0;background:rgba(15,18,26,.55);display:grid;place-items:center;z-index:9;padding:20px}
+.ov .card{max-width:400px;width:100%;text-align:center}
+.clist{display:grid;gap:10px}
+.cu{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center}
+.cu canvas{width:64px;height:64px}
+.cu.lock{opacity:.5}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:20;max-width:90vw}
+.gacha{display:grid;place-items:center;padding:10px}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.shake{animation:shake .25s 4}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+[hidden]{display:none!important}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+input{font:inherit;min-height:44px;font-size:16px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);padding:4px 8px}
+select{font:inherit;min-height:44px;font-size:16px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);padding:4px 8px}
+</style></head><body>
+<div class="wrap">
+
+<section id="v-home">
+  <h1>スウガク戦記</h1>
+  <div class="sub">毎日の特訓で、ノートの城の仲間をきたえよう</div>
+  <div class="stats">
+    <div class="stat"><b id="h-lv">1</b><span>数学力Lv</span></div>
+    <div class="stat"><b id="h-streak">0</b><span>連続日数</span></div>
+    <div class="stat"><b id="h-coin">0</b><span>数学カン</span></div>
+    <div class="stat"><b id="h-tk">0</b><span>バトル券</span></div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>経験値</b><span class="sub" id="h-xp"></span></div><div class="bar" style="margin-top:6px"><i id="h-xpbar"></i></div></div>
+  <h2>今日のミッション</h2>
+  <div id="h-missions"></div>
+  <button class="big" id="h-go">特訓をはじめる</button>
+  <h2>最近の記録</h2>
+  <div class="card"><table><thead><tr><th>日付</th><th>学校</th><th>授業</th><th>予習</th></tr></thead><tbody id="h-log"></tbody></table></div>
+  <details class="card"><summary>先生用の設定</summary>
+    <p class="sub">今日のテーマ（第7章 因数分解）を手動で切りかえられます。記録はこの端末の中だけに保存されます。</p>
+    <select id="t-topic"></select>
+    <p class="sub" style="margin-top:14px">記録の送信先（Google Apps Script のURLと合言葉）。入れると、記録・ノート写真が先生に届き、ショートカットでのアプリ制限が使えます。</p>
+    <input id="t-api" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;margin-bottom:6px">
+    <input id="t-token" placeholder="合言葉" style="width:100%">
+    <button id="t-save" style="margin-top:8px">送信先を保存</button>
+  </details>
+</section>
+
+<section id="v-study" hidden>
+  <div id="s-menu">
+    <h1>今日の特訓</h1>
+    <div class="sub" id="s-theme"></div>
+    <div id="s-list"></div>
+  </div>
+  <div id="quiz" hidden>
+    <div class="qtop"><span id="q-set"></span><span id="q-no"></span></div>
+    <div class="timer"><i id="q-tm"></i></div>
+    <div class="card" style="margin-top:4px"><div class="sub">次の式を因数分解せよ</div><div class="qexp" id="q-text"></div></div>
+    <div id="q-input"><div class="ansbox" id="q-ans"></div><div class="pad" id="pad"></div></div>
+    <div class="card fb" id="q-fb" hidden></div>
+  </div>
+  <div id="yoshu" hidden></div>
+</section>
+
+<section id="v-battle" hidden>
+  <div id="b-menu">
+    <h1>バトル</h1>
+    <div class="sub">バトル券1枚で出撃できます。券は毎日の特訓クリアでもらえます。</div>
+    <div class="card row" style="justify-content:space-between"><b>バトル券</b><b id="b-tk"></b></div>
+    <div id="b-stages"></div>
+  </div>
+  <div id="b-field" hidden>
+    <div class="hud"><span class="money" id="b-money"></span><button id="b-quit">退却</button></div>
+    <div class="fig"><canvas id="cv"></canvas></div>
+    <div class="hud">
+      <button id="b-wallet"></button>
+      <button id="b-cannon" style="background:var(--red);color:#fff">公式砲</button>
+    </div>
+    <div class="units" id="b-units"></div>
+  </div>
+</section>
+
+<section id="v-chara" hidden>
+  <h1>キャラ</h1>
+  <div class="sub">経験値を使ってレベルアップします。使える経験値：<b id="c-xp"></b></div>
+  <div class="clist" id="c-list" style="margin-top:12px"></div>
+</section>
+
+<section id="v-gacha" hidden>
+  <h1>ガチャ</h1>
+  <div class="sub">数学カンは問題に正解するともらえます。かぶったキャラは「＋値」が上がって強くなります。</div>
+  <div class="card gacha">
+    <svg id="g-mac" viewBox="0 0 200 220" width="200" height="220" aria-hidden="true">
+      <rect x="40" y="150" width="120" height="60" rx="10" fill="#e5484d" stroke="#1f2533" stroke-width="4"/>
+      <circle cx="100" cy="85" r="70" fill="#eef3ff" stroke="#1f2533" stroke-width="4"/>
+      <g stroke="#1f2533" stroke-width="3"><circle cx="75" cy="95" r="16" fill="#ffd84d"/><circle cx="118" cy="105" r="16" fill="#6d9cff"/><circle cx="98" cy="62" r="16" fill="#4cd388"/><circle cx="128" cy="70" r="12" fill="#ff9f43"/><circle cx="70" cy="60" r="12" fill="#c58bff"/></g>
+      <text x="80" y="101" font-size="16" font-weight="800">π</text><text x="111" y="111" font-size="16" font-weight="800">Σ</text><text x="91" y="68" font-size="16" font-weight="800">∞</text>
+      <circle cx="100" cy="180" r="14" fill="#fffdf6" stroke="#1f2533" stroke-width="4"/><rect x="93" y="178" width="14" height="4" fill="#1f2533"/>
+    </svg>
+    <button class="big" id="g-pull" style="margin-top:12px">数学カン150で回す</button>
+    <div class="sub" style="margin-top:8px">出現率：デルタ忍者 50%／シグマ巨人 35%／∞ドラゴン 15%</div>
+  </div>
+</section>
+
+</div>
+<nav id="nav"></nav>
+<div id="ov"></div>
+
+<script>
+{
+/* ===== 数式エンジン ENGINE-START ===== */
+const V=['x','y','a','b','c'],SUP={2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'},K0='0,0,0,0,0';
+const P={
+  c:v=>{const m=new Map();if(Math.abs(v)>1e-12)m.set(K0,v);return m},
+  v:(n,c=1)=>{const e=[0,0,0,0,0];e[V.indexOf(n)]=1;return new Map([[e.join(),c]])},
+  add:(p,q,s=1)=>{const m=new Map(p);for(const[k,c]of q){const r=(m.get(k)||0)+s*c;if(Math.abs(r)<1e-9)m.delete(k);else m.set(k,r)}return m},
+  mul:(p,q)=>{const m=new Map();for(const[k1,c1]of p)for(const[k2,c2]of q){const a=k1.split(',').map(Number),b=k2.split(',').map(Number),k=a.map((x,i)=>x+b[i]).join(','),r=(m.get(k)||0)+c1*c2;if(Math.abs(r)<1e-9)m.delete(k);else m.set(k,r)}return m},
+  pow:(p,n)=>{let r=P.c(1);for(let i=0;i<n;i++)r=P.mul(r,p);return r},
+  eq:(p,q)=>P.add(p,q,-1).size===0,
+  isC:p=>[...p.keys()].every(k=>k===K0)
+};
+const L=(...t)=>t.reduce((s,[c,v])=>P.add(s,v?P.v(v,c):P.c(c)),new Map());
+const fN=n=>Number.isInteger(n)?String(n):String(+n.toFixed(4));
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+function pstr(p){
+  const ts=[...p.entries()].map(([k,c])=>[k.split(',').map(Number),c]).sort((A,B)=>{for(let i=0;i<5;i++)if(A[0][i]!==B[0][i])return B[0][i]-A[0][i];return 0});
+  return ts.map(([e,c],i)=>{const vs=e.map((n,j)=>n?V[j]+(n>1?SUP[n]:''):'').join(''),a=Math.abs(c),body=vs?(a===1?'':fN(a))+vs:fN(a);return(i===0?(c<0?'−':''):(c<0?' − ':' + '))+body}).join('')||'0';
+}
+function mf(list){const out=[];for(const p of list){const f=out.find(([q])=>P.eq(p,q));if(f)f[1]++;else out.push([p,1])}return out}
+function fstr(k,fs){
+  const mono=fs.filter(([p])=>p.size===1),sums=fs.filter(([p])=>p.size>1);
+  let s=k===1?'':k===-1?'−':fN(k).replace('-','−');
+  for(const[p,m]of[...mono,...sums]){s+=(p.size===1?pstr(p):'('+pstr(p)+')')+(m>1?SUP[m]:'')}
+  return s;
+}
+const expand=(k,fs)=>fs.reduce((r,[p,m])=>P.mul(r,P.pow(p,m)),P.c(k));
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const nz=(r,a,b)=>{let v;do v=ri(r,a,b);while(!v);return v};
+const cop=(r,m,a,b)=>{let v;do v=nz(r,a,b);while(gcd(m,v)!==1);return v};
+const X=()=>P.v('x'),Y=()=>P.v('y');
+const G=[
+  r=>{const k=ri(r,2,9);if(r()<.65){const m=ri(r,1,3),c=cop(r,m,-9,9);return{k,fs:[[X(),1],[L([m,'x'],[c,null]),1]]}}
+      const c=nz(r,-5,5);return{k,fs:[[X(),1],[Y(),1],[L([1,'x'],[c,'y']),1]]}},
+  r=>({k:1,fs:mf([L([1,'x'],[nz(r,-9,9),null]),L([1,'x'],[nz(r,-9,9),null])])}),
+  r=>{const m=r()<.5?1:ri(r,2,8),n=cop(r,m,-9,9);return{k:1,fs:[[r()<.3?L([m,'x'],[n,'y']):L([m,'x'],[n,null]),2]]}},
+  r=>{const m=ri(r,1,9),n=cop(r,m,1,9),v=r()<.5?'y':null;return{k:1,fs:[[L([m,'x'],[n,v]),1],[L([m,'x'],[-n,v]),1]]}},
+  r=>({k:1,fs:mf([L([1,'x'],[nz(r,-9,9),'y']),L([1,'x'],[nz(r,-9,9),'y'])])}),
+  r=>{let a,c;do{a=ri(r,1,4);c=ri(r,1,4)}while(a*c<2);const b=cop(r,a,-7,7),d=cop(r,c,-7,7),v=r()<.3?'y':null;return{k:1,fs:mf([L([a,'x'],[b,v]),L([c,'x'],[d,v])])}},
+  r=>{const k=ri(r,2,5),t=ri(r,0,2);
+      if(t===0)return{k,fs:mf([L([1,'x'],[nz(r,-6,6),null]),L([1,'x'],[nz(r,-6,6),null])])};
+      if(t===1)return{k,fs:[[P.v('b'),1],[L([1,'a'],[nz(r,-5,5),null]),2]]};
+      const n=ri(r,1,5);return{k,fs:[[L([1,'x'],[n,'y']),1],[L([1,'x'],[-n,'y']),1]]}},
+  r=>{const u=[1,-1,2,-3,3][ri(r,0,4)];const pair=()=>{let a,b;do{a=nz(r,-4,4);b=u-a}while(!b);return[a,b]};
+      let p1=pair(),p2,r1=-p1[0]*p1[1],r2;do{p2=pair();r2=-p2[0]*p2[1]}while(r2===r1);
+      const T=`(x²${u>0?' + ':' − '}${Math.abs(u)===1?'':Math.abs(u)}x)`,mid=-(r1+r2),c=r1*r2;
+      const q=T+'²'+(mid?(mid>0?' + ':' − ')+(Math.abs(mid)===1?'':Math.abs(mid))+T:'')+(c?(c>0?' + ':' − ')+Math.abs(c):'');
+      return{k:1,q,fs:mf([...p1,...p2].map(v=>L([1,'x'],[v,null])))}}
+];
+const STAR=[1,1,2,2,2,3,3,3];
+function make(gi,r){const g=G[gi](r);g.ans=expand(g.k,g.fs);g.q=g.q||pstr(g.ans);g.a=fstr(g.k,g.fs);g.n=g.fs.reduce((s,[,m])=>s+m,0);g.star=STAR[gi];g.gi=gi;return g}
+function tok(s){const t=[];let i=0;while(i<s.length){const ch=s[i];if(ch===' '){i++;continue}
+  if(/\d/.test(ch)){let j=i;while(j<s.length&&/\d/.test(s[j]))j++;t.push({t:'n',v:+s.slice(i,j)});i=j;continue}
+  if(V.includes(ch)){t.push({t:'v',v:ch});i++;continue}
+  if('+-()^'.includes(ch)){t.push({t:ch});i++;continue}throw 0}return t}
+function parse(s){const t=tok(s);let i=0;const pk=()=>t[i];
+  const atom=()=>{const x=t[i++];if(!x)throw 0;if(x.t==='n')return{t:'num',v:x.v};if(x.t==='v')return{t:'var',v:x.v};
+    if(x.t==='('){const e=expr();if(!t[i]||t[i].t!==')')throw 0;i++;return e}throw 0};
+  const power=()=>{let b=atom();while(pk()&&pk().t==='^'){i++;const e=t[i++];if(!e||e.t!=='n')throw 0;b={t:'pow',a:b,e:e.v}}return b};
+  const unary=()=>{if(pk()&&pk().t==='-'){i++;return{t:'neg',a:unary()}}if(pk()&&pk().t==='+'){i++;return unary()}return power()};
+  const term=()=>{let a=unary();while(pk()&&'nv('.includes(pk().t))a={t:'mul',a,b:power()};return a};
+  function expr(){let a=term();while(pk()&&(pk().t==='+'||pk().t==='-')){const o=t[i++].t,b=term();a={t:o==='+'?'add':'sub',a,b}}return a}
+  const r=expr();if(i!==t.length)throw 0;return r}
+function toP(n){switch(n.t){case'num':return P.c(n.v);case'var':return P.v(n.v);case'add':return P.add(toP(n.a),toP(n.b));case'sub':return P.add(toP(n.a),toP(n.b),-1);
+  case'mul':return P.mul(toP(n.a),toP(n.b));case'neg':return P.mul(P.c(-1),toP(n.a));case'pow':if(n.e>8)throw 0;return P.pow(toP(n.a),n.e)}}
+function flat(n){if(n.t==='mul')return[...flat(n.a),...flat(n.b)];if(n.t==='neg')return[{t:'num',v:-1},...flat(n.a)];
+  if(n.t==='pow'&&!P.isC(toP(n.a))){let r=[];for(let k=0;k<n.e;k++)r=r.concat(flat(n.a));return r}return[n]}
+function judge(inp,pr){
+  let ast,p;try{ast=parse(inp);p=toP(ast)}catch(e){return{ok:false,msg:'式の形が読めません。カッコや記号を確認しよう'}}
+  if(!P.eq(p,pr.ans))return{ok:false,msg:'展開しても問題の式にもどりません'};
+  let n=0;for(const f of flat(ast)){const fp=toP(f);if(P.isC(fp))continue;n++;
+    if(fp.size>1){const cs=[...fp.values()];if(cs.every(Number.isInteger)&&cs.reduce((g,c)=>gcd(g,c),0)>1)return{ok:false,msg:'カッコの中にまだ共通因数があります'}}}
+  if(n<pr.n)return{ok:false,msg:'まだ最後まで因数分解できます'};
+  return{ok:true,msg:''};
+}
+/* ===== ENGINE-END ===== */
+
+const TOPICS=[
+ {n:'共通因数をくくり出す',d:'すべての項に共通する数や文字を見つけて、カッコの外に出します。数は最大公約数までくくるのがポイントです。',ex:'6x² − 9x = 3x(2x − 3)'},
+ {n:'x² + (a+b)x + ab の形',d:'かけると定数項、たすと x の係数になる2つの数を探します。符号は「かけた結果」の方から決めると速いです。',ex:'x² + 2x − 15 = (x + 5)(x − 3)'},
+ {n:'平方の公式',d:'a² ± 2ab + b² = (a ± b)² を使います。両はしが「何かの2乗」で、真ん中が 2×a×b になっているかを確かめます。',ex:'64x² − 16x + 1 = (8x − 1)²'},
+ {n:'和と差の積',d:'a² − b² = (a + b)(a − b) を使います。2乗どうしの引き算を見たら、すぐにこの形を思い出しましょう。',ex:'4x² − 9y² = (2x + 3y)(2x − 3y)'},
+ {n:'2文字の因数分解',d:'y をつけたまま、x² + (a+b)x + ab と同じように考えます。かけて y² の係数、たして xy の係数になる2数を探します。',ex:'x² + 9xy − 36y² = (x + 12y)(x − 3y)'},
+ {n:'たすき掛け',d:'x² の係数が1でないときに使います。x² の係数と定数項を2つの数の積に分けて、たすきにかけた和が x の係数になる組を探します。',ex:'6x² + 5x − 6 = (2x + 3)(3x − 2)'},
+ {n:'共通因数のあとで公式',d:'まず共通因数をくくり出してから、カッコの中を公式で分解します。最後まで分解できているか必ず確認しましょう。',ex:'2a²b − 8ab + 8b = 2b(a − 2)²'},
+ {n:'置きかえ',d:'同じかたまりが何度も出てきたら、1つの文字 X に置きかえて因数分解します。X をもとにもどしたあと、まだ分解できないか確認します。',ex:'(x² + x)² − 8(x² + x) + 12 = (x + 2)(x − 1)(x + 3)(x − 2)'}
+];
+const LIMIT={1:18,2:20,3:25};
+
+const U={
+ kakko:{n:'カッコ兵',sym:'( )',r:16,cost:75,hp:120,atk:10,rng:22,sp:42,cd:1.0,re:2,col:'#ffffff',sc:'#2f6fde',how:'最初から'},
+ equal:{n:'イコール盾',sym:'=',r:19,cost:150,hp:450,atk:5,rng:22,sp:28,cd:1.5,re:6,col:'#eef3ff',sc:'#2f6fde',how:'最初から'},
+ root:{n:'ルート剣士',sym:'√',r:17,cost:240,hp:220,atk:42,rng:30,sp:46,cd:1.2,re:8,col:'#ffffff',sc:'#d93b40',how:'ステージ2をクリア'},
+ pi:{n:'パイ弓兵',sym:'π',r:16,cost:360,hp:170,atk:36,rng:170,sp:32,cd:1.7,re:10,col:'#fff6c2',sc:'#1f2533',how:'ステージ4をクリア'},
+ delta:{n:'デルタ忍者',sym:'Δ',r:14,cost:120,hp:140,atk:22,rng:22,sp:80,cd:.6,re:4,col:'#e6fff0',sc:'#1f8a4c',how:'ガチャ（レア）'},
+ sigma:{n:'シグマ巨人',sym:'Σ',r:28,cost:750,hp:1400,atk:110,rng:55,sp:22,cd:2.2,re:20,area:1,col:'#f3e8ff',sc:'#7a3fd1',how:'ガチャ（激レア）'},
+ inf:{n:'∞ドラゴン',sym:'∞',r:30,cost:1500,hp:2200,atk:260,rng:130,sp:34,cd:2.0,re:40,area:1,col:'#ffe9d6',sc:'#d9600b',how:'ガチャ（超激レア）'}
+};
+const E={
+ mushi:{n:'ミス虫',sym:'✕',r:12,hp:60,atk:6,rng:18,sp:55,cd:.9,mo:20},
+ care:{n:'ケアレスミス',sym:'?',r:16,hp:160,atk:12,rng:22,sp:38,cd:1.2,mo:40},
+ fugo:{n:'符号ミス鬼',sym:'±',r:22,hp:520,atk:24,rng:24,sp:24,cd:1.6,mo:90},
+ dorobo:{n:'時間ドロボー',sym:'時',r:16,hp:280,atk:38,rng:28,sp:72,cd:1.0,mo:70},
+ boss:{n:'サボり大王',sym:'サ',r:36,hp:3200,atk:80,rng:60,sp:18,cd:2.4,mo:400,area:1}
+};
+const STAGES=['はじめての戦場','ミス虫の巣','ケアレス平原','符号の谷','時間ドロボーの森','サボりの砦','因数の迷宮','方程式の峠','ルートの塔','サボり大王の城'];
+
+/* ===== 保存 ===== */
+const KEY='sugaku-senki-v1';
+const def=()=>({xp:0,xpT:0,coins:300,tickets:3,streak:0,last:'',topic:0,topicDay:'',days:{},units:{kakko:{lv:1,plus:0},equal:{lv:1,plus:0}},stage:0});
+let S=def();try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(def(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const day=()=>S.days[today()]||(S.days[today()]={});
+const level=()=>Math.floor(Math.sqrt(S.xpT/50))+1;
+const $=id=>document.getElementById(id);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function api(o){if(!S.api)return;try{fetch(S.api,{method:'POST',mode:'no-cors',body:JSON.stringify(Object.assign({token:S.token},o))}).catch(()=>{})}catch(e){}}
+function shrink(file){return new Promise((ok,ng)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7).split(',')[1])};img.onerror=ng;img.src=URL.createObjectURL(file)})}
+function gain(xp,coins){S.xp+=xp;S.xpT+=xp;S.coins+=coins;save()}
+
+/* ===== ナビ ===== */
+const TABS=[['home','ホーム','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['study','特訓','M5 4h11l3 3v13H5zM8 10h8M8 14h8M8 18h5'],['battle','バトル','M4 20l9-9M14 4l6 6-9 9-6-6zM4 20l3-1-2-2z'],['chara','キャラ','M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 5-7 8-7s7 2 8 7'],['gacha','ガチャ','M12 3a8 8 0 100 16 8 8 0 000-16zM4 11h16M12 21v-2']];
+$('nav').innerHTML=TABS.map(([k,n,d])=>`<button data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${d}"/></svg>${n}</button>`).join('');
+let cur='home';
+function show(v){if(B&&v!=='battle')endBattle(null);cur=v;for(const[k]of TABS){$('v-'+k).hidden=k!==v;document.querySelector(`nav [data-v=${k}]`).setAttribute('aria-current',k===v)}
+  ({home:renderHome,study:renderStudy,battle:renderBattle,chara:renderChara,gacha:()=>{}})[v]();window.scrollTo(0,0)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+
+/* ===== ホーム ===== */
+const SETS={school:'学校範囲',juku:'授業範囲',yoshu:'明日の予習'};
+function renderHome(){
+  const lv=level(),lo=50*(lv-1)**2,hi=50*lv**2;
+  $('h-lv').textContent=lv;$('h-streak').textContent=S.streak;$('h-coin').textContent=S.coins;$('h-tk').textContent=S.tickets;
+  $('h-xp').textContent=`次のLvまで ${hi-S.xpT}`;$('h-xpbar').style.width=((S.xpT-lo)/(hi-lo)*100)+'%';
+  const d=day();
+  $('h-missions').innerHTML=Object.entries(SETS).map(([k,n])=>`<div class="card mission ${d[k]?'done':''}"><div class="ck">${d[k]?'✓':''}</div><div class="tx"><b>${n}</b><span class="sub">${missionSub(k,d[k])}</span></div></div>`).join('');
+  $('h-go').textContent=d.clear?'今日はクリア済み。おかわり特訓もできます':'特訓をはじめる';
+  const ks=Object.keys(S.days).sort().reverse().slice(0,7);
+  $('h-log').innerHTML=ks.length?ks.map(k=>{const x=S.days[k];const f=s=>s?`${s.c}/${s.n}（${Math.round(s.t)}秒）`:'—';return`<tr><td>${k.slice(5).replace('-','/')}</td><td class="n">${f(x.school)}</td><td class="n">${f(x.juku)}</td><td class="n">${x.yoshu?(x.yoshu.ok?'○':'△'):'—'}</td></tr>`}).join(''):'<tr><td colspan="4" class="sub">まだ記録がありません</td></tr>';
+  $('t-topic').innerHTML=TOPICS.map((t,i)=>`<option value="${i}" ${i===S.topic?'selected':''}>7章-${i+1} ${t.n}</option>`).join('');
+}
+function missionSub(k,v){if(k==='yoshu')return v?'確認問題 '+(v.ok?'正解':'不正解（解説を読んだ）'):`次のテーマ「${TOPICS[Math.min(S.topic+1,7)].n}」を読む`;
+  if(v)return`${v.c}/${v.n}問 正解・${Math.round(v.t)}秒`;return k==='school'?`第7章 因数分解 8問（今日のテーマ＋復習）`:`第7章 応用ミックス 6問`}
+$('h-go').onclick=()=>show('study');
+$('t-api').value=S.api||'';$('t-token').value=S.token||'';
+$('t-save').onclick=()=>{S.api=$('t-api').value.trim();S.token=$('t-token').value.trim();save();toast('送信先を保存しました')};
+$('t-topic').onchange=e=>{S.topic=+e.target.value;save();toast('今日のテーマを変更しました')};
+
+/* ===== 特訓 ===== */
+function buildSet(kind){
+  const d=day(),extra=(d[kind]?'+'+(d.extra=(d.extra||0)+1):'');
+  const r=rng(hash(today()+kind+extra)),out=[],seen=new Set();
+  const N=kind==='school'?8:6;let guard=0;
+  while(out.length<N&&guard++<200){
+    let gi;if(kind==='school')gi=out.length<4?S.topic:ri(r,0,S.topic);
+    else gi=[2,3,4,5,5,6,6,7][ri(r,0,7)];
+    const p=make(gi,r);if(seen.has(p.q))continue;seen.add(p.q);out.push(p)}
+  return out.sort((a,b)=>a.star-b.star);
+}
+function renderStudy(){
+  $('s-menu').hidden=false;$('quiz').hidden=true;$('yoshu').hidden=true;
+  $('s-theme').textContent=`今日のテーマ：7章-${S.topic+1} ${TOPICS[S.topic].n}`;
+  const d=day();
+  $('s-list').innerHTML=Object.entries(SETS).map(([k,n])=>`<button class="card mission ${d[k]?'done':''}" data-k="${k}" style="width:100%;text-align:left"><div class="ck">${d[k]?'✓':''}</div><div class="tx"><b>${n}</b><span class="sub">${missionSub(k,d[k])}</span></div></button>`).join('')+
+  `<p class="sub">計算は専用ノートに書いてから、答えだけ入力します。3つともクリアすると、バトル券3枚と数学カン100がもらえます。</p>`;
+}
+$('s-list').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='yoshu')startYoshu();else startQuiz(k)});
+
+let Q=null,tmr=null;
+const KEYS=['7','8','9','x','y','⌫','4','5','6','a','b','C','1','2','3','(',')','²','0','+','−','³','GO'];
+$('pad').innerHTML=KEYS.map(k=>k==='GO'?'<button class="go" data-k="GO">決定</button>':`<button data-k="${k}" class="${'xyab'.includes(k)?'v':''}" aria-label="${k==='⌫'?'1文字消す':k==='C'?'全部消す':k}">${k}</button>`).join('');
+const disp=s=>s.replace(/\^2/g,'²').replace(/\^3/g,'³').replace(/\^4/g,'⁴').replace(/-/g,'−');
+function startQuiz(kind){
+  Q={kind,ps:buildSet(kind),i:0,res:[],inp:'',t0:0,xp:0,coins:0};
+  $('s-menu').hidden=true;$('quiz').hidden=false;$('q-set').textContent=SETS[kind];showQ();
+}
+function showQ(){
+  const p=Q.ps[Q.i];Q.inp='';$('q-ans').textContent='';$('q-no').textContent=`${Q.i+1} / ${Q.ps.length}`;
+  $('q-text').textContent=p.q;$('q-input').hidden=false;$('q-fb').hidden=true;
+  Q.t0=performance.now();Q.lim=LIMIT[p.star];clearInterval(tmr);
+  tmr=setInterval(()=>{const el=(performance.now()-Q.t0)/1000,f=Math.max(0,1-el/Q.lim);const b=$('q-tm');b.style.width=f*100+'%';b.style.background=f<.25?'var(--red)':f<.5?'#e0a100':'var(--ok)';if(f<=0)answer(true)},100);
+}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!Q)return;const k=b.dataset.k;
+  if(k==='GO'){if(Q.inp)answer(false);return}
+  if(k==='⌫')Q.inp=/\^\d$/.test(Q.inp)?Q.inp.slice(0,-2):Q.inp.slice(0,-1);
+  else if(k==='C')Q.inp='';else if(k==='²')Q.inp+='^2';else if(k==='³')Q.inp+='^3';else if(k==='−')Q.inp+='-';else Q.inp+=k;
+  $('q-ans').textContent=disp(Q.inp)});
+function answer(timeout){
+  clearInterval(tmr);const p=Q.ps[Q.i],t=Math.min((performance.now()-Q.t0)/1000,Q.lim);
+  const j=timeout?{ok:false,msg:'時間切れ'}:judge(Q.inp,p);
+  const fast=j.ok&&t<Q.lim/2;const xp=j.ok?10*p.star+(fast?5:0):2,co=j.ok?5*p.star+(fast?3:0):0;
+  Q.xp+=xp;Q.coins+=co;Q.res.push({ok:j.ok,t});
+  $('q-input').hidden=true;const fb=$('q-fb');fb.hidden=false;
+  fb.innerHTML=`<div class="mark ${j.ok?'o':'x'}">${j.ok?'○':'✕'}</div><div style="font-weight:800">${j.ok?(fast?'速くて正確！':'正解！'):j.msg}</div>
+   <div class="stars" aria-label="難易度">${'★'.repeat(p.star)}${'☆'.repeat(3-p.star)}</div><div class="sub">この問題の難易度</div>
+   <dl class="kv"><dt>正解</dt><dd>${p.a}</dd><dt>あなた</dt><dd>${Q.inp?disp(Q.inp):'（未入力）'}</dd><dt>時間</dt><dd>${t.toFixed(1)}秒 ／ 制限${Q.lim}秒</dd><dt>獲得</dt><dd>経験値+${xp}　数学カン+${co}</dd></dl>
+   <button class="big" id="q-next">${Q.i+1<Q.ps.length?'次の問題へ':'結果を見る'}</button>`;
+  $('q-next').onclick=()=>{Q.i++;if(Q.i<Q.ps.length)showQ();else finishQuiz()};
+}
+function finishQuiz(){
+  const c=Q.res.filter(r=>r.ok).length,n=Q.res.length,t=Q.res.reduce((s,r)=>s+r.t,0);
+  gain(Q.xp,Q.coins);const d=day();const first=!d[Q.kind];
+  if(first){d[Q.kind]={c,n,t};api({type:'set',kind:Q.kind,c,n,t,detail:Q.ps.map((p,i)=>({q:p.q,ok:Q.res[i].ok,t:+Q.res[i].t.toFixed(1)}))})}save();
+  const needPhoto=!!S.api;
+  overlay(`<h2 style="margin-top:0">${SETS[Q.kind]} 終了</h2><div style="font-size:44px;font-weight:800">${c} / ${n}</div>
+   <dl class="kv"><dt>合計時間</dt><dd>${Math.round(t)}秒（1問平均 ${(t/n).toFixed(1)}秒）</dd><dt>獲得</dt><dd>経験値+${Q.xp}　数学カン+${Q.coins}</dd></dl>
+   ${first?'':'<p class="sub">おかわり特訓なので記録は最初の1回だけ残ります</p>'}
+   ${needPhoto?'<label class="big" style="display:grid;place-items:center;border:2px solid var(--ink);border-radius:12px;margin-bottom:10px;cursor:pointer">計算ノートを撮って送る<input type="file" accept="image/*" capture="environment" id="ov-ph" hidden></label><div class="sub" id="ov-st">写真を送るとOKが押せます</div>':''}
+   <button class="big" id="ov-ok" ${needPhoto?'disabled':''}>OK</button>`,()=>{Q=null;checkClear();show('study')});
+  if(needPhoto){const kind=Q.kind;$('ov-ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ov-st').textContent='送信中…';try{api({type:'photo',kind,data:await shrink(f)});$('ov-st').textContent='送りました';$('ov-ok').disabled=false}catch(err){$('ov-st').textContent='写真を読みこめませんでした。もう一度撮ってください'}}}
+}
+function startYoshu(){
+  const nt=Math.min(S.topic+1,TOPICS.length-1),T=TOPICS[nt],r=rng(hash(today()+'yoshu'));
+  const p=make(nt,r);const opts=[p.a];
+  const flip=q=>{const ts=[...q.entries()];let lead=ts[0];for(const t of ts)if(t[0]>lead[0])lead=t;return new Map(ts.map(([k,c])=>[k,k===lead[0]?c:-c]))};
+  const cands=[p.fs.map(([q,m])=>[q.size>1?flip(q):q,m]),p.fs.map(([q,m],i)=>[q.size>1&&i===p.fs.length-1?flip(q):q,m]),p.fs.map(([q,m],i)=>[q.size>1&&i!==p.fs.length-1?flip(q):q,m]),p.fs.map(([q,m])=>[q,m]).concat()];
+  for(const fs of cands.slice(0,3)){if(!P.eq(expand(p.k,fs),p.ans)){const s=fstr(p.k,fs);if(!opts.includes(s))opts.push(s)}}
+  let g=0;while(opts.length<4&&g++<50){const o=make(nt,r).a;if(!opts.includes(o))opts.push(o)}
+  opts.sort(()=>r()-.5);
+  $('s-menu').hidden=true;const y=$('yoshu');y.hidden=false;
+  y.innerHTML=`<h1>明日の予習</h1><div class="card"><div class="sub">7章-${nt+1}</div><h2 style="margin-top:4px">${T.n}</h2><p>${T.d}</p><div class="ex">例　${T.ex}</div></div>
+   <div class="card"><b>確認問題　次の式を因数分解すると？</b><div class="qexp">${p.q}</div>${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div>`;
+  y.onclick=e=>{const b=e.target.closest('.opt');if(!b||y.dataset.done)return;y.dataset.done=1;const ok=b.dataset.o===p.a;
+    for(const x of y.querySelectorAll('.opt')){if(x.dataset.o===p.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')}
+    const d=day();if(!d.yoshu){d.yoshu={ok};gain(ok?20:5,ok?20:0);api({type:'set',kind:'yoshu',c:ok?1:0,n:1,t:0})}
+    const nb=document.createElement('button');nb.className='big';nb.textContent=ok?'正解！もどる':'解説をもう一度読んでからもどる';nb.style.marginTop='10px';
+    nb.onclick=()=>{delete y.dataset.done;checkClear();show('study')};y.appendChild(nb)};
+}
+function checkClear(){
+  const d=day();if(d.clear||!(d.school&&d.juku&&d.yoshu))return;
+  d.clear=1;api({type:'clear'});S.streak=S.last===today(-1)?S.streak+1:1;S.last=today();S.tickets+=3;S.coins+=100;
+  if(S.topicDay!==today()&&S.topic<TOPICS.length-1){S.topic++;S.topicDay=today()}save();
+  overlay(`<h2 style="margin-top:0">今日の特訓クリア！</h2><div style="font-size:40px;font-weight:800">${S.streak}日連続</div><p>バトル券+3　数学カン+100</p><button class="big" id="ov-ok">バトルへ行く</button>`,()=>show('battle'));
+}
+function overlay(html,cb){const o=$('ov');o.innerHTML=`<div class="ov"><div class="card">${html}</div></div>`;$('ov-ok').onclick=()=>{o.innerHTML='';cb&&cb()}}
+
+/* ===== キャラ描画 ===== */
+function drawBody(c,x,y,r,col,stroke,sym,symCol,ph,enemy,flash){
+  c.save();c.lineWidth=Math.max(2,r*.12);c.strokeStyle=stroke;c.lineCap='round';
+  const lg=Math.sin(ph)*r*.25;c.beginPath();c.moveTo(x-r*.35,y+r*.7);c.lineTo(x-r*.35+lg,y+r*1.15);c.moveTo(x+r*.35,y+r*.7);c.lineTo(x+r*.35-lg,y+r*1.15);c.stroke();
+  c.beginPath();if(enemy){for(let k=0;k<14;k++){const a=k/14*Math.PI*2,rr=k%2?r*1.05:r*.85;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.95)}c.closePath()}else c.ellipse(x,y,r,r*.92,0,0,Math.PI*2);
+  c.fillStyle=flash?'#ffd84d':col;c.fill();c.stroke();
+  c.fillStyle=stroke;c.beginPath();c.arc(x-r*.32,y-r*.38,r*.09+1,0,7);c.arc(x+r*.32,y-r*.38,r*.09+1,0,7);c.fill();
+  if(enemy){c.beginPath();c.moveTo(x-r*.5,y-r*.62);c.lineTo(x-r*.15,y-r*.48);c.moveTo(x+r*.5,y-r*.62);c.lineTo(x+r*.15,y-r*.48);c.stroke()}
+  c.fillStyle=symCol;c.font=`800 ${r*.85}px "M PLUS Rounded 1c",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(sym,x,y+r*.2);c.restore();
+}
+function icon(id,size=64,enemy=false){const cv=document.createElement('canvas'),dpr=devicePixelRatio||1;cv.width=cv.height=size*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const d=enemy?E[id]:U[id];const r=size*.3;drawBody(c,size/2,size*.44,r,enemy?'#ffd9da':d.col,'#1f2533',d.sym,enemy?'#d93b40':d.sc,0,enemy,false);return cv}
+const owned=id=>S.units[id];
+const stat=(id,k)=>{const u=S.units[id],d=U[id];if(!u)return d[k];return Math.round(d[k]*(1+.15*(u.lv-1)+.1*u.plus))};
+function renderChara(){
+  $('c-xp').textContent=S.xp;const L2=$('c-list');L2.innerHTML='';
+  for(const id of Object.keys(U)){const u=S.units[id],d=U[id];const el=document.createElement('div');el.className='card cu'+(u?'':' lock');
+    el.appendChild(icon(id));const info=document.createElement('div');
+    info.innerHTML=`<b>${d.n}</b>${u?` Lv${u.lv}${u.plus?'＋'+u.plus:''}`:''}<div class="sub">${u?`体力${stat(id,'hp')}　攻撃${stat(id,'atk')}　コスト${d.cost}`:'入手方法：'+d.how}</div>`;el.appendChild(info);
+    if(u){const b=document.createElement('button');const cost=100*u.lv;b.textContent=u.lv>=30?'最大':`Lv上げ\n${cost}`;b.style.whiteSpace='pre';b.disabled=u.lv>=30||S.xp<cost;
+      b.onclick=()=>{S.xp-=cost;u.lv++;save();toast(`${d.n}がLv${u.lv}になった！`);renderChara()};el.appendChild(b)}else el.appendChild(document.createElement('span'));
+    L2.appendChild(el)}
+}
+$('g-pull').onclick=()=>{if(S.coins<150){toast('数学カンが足りません。特訓で集めよう');return}
+  S.coins-=150;const x=Math.random()*100,id=x<50?'delta':x<85?'sigma':'inf';const m=$('g-mac');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');
+  const had=!!S.units[id];if(had)S.units[id].plus=Math.min(10,S.units[id].plus+1);else S.units[id]={lv:1,plus:0};save();
+  setTimeout(()=>{overlay(`<div class="sub">${{delta:'レア',sigma:'激レア',inf:'超激レア'}[id]}</div><div id="g-ic" style="display:grid;place-items:center"></div><h2 style="margin:6px 0">${U[id].n}</h2><p>${had?'かぶったので＋値が1上がった！':'新しい仲間が加わった！'}</p><button class="big" id="ov-ok">OK</button>`);$('g-ic').appendChild(icon(id,110))},1000)};
+
+/* ===== バトル ===== */
+let B=null,raf=0;
+function renderBattle(){
+  $('b-menu').hidden=false;$('b-field').hidden=true;$('b-tk').textContent=S.tickets+'枚';
+  $('b-stages').innerHTML=STAGES.map((n,i)=>{const lock=i>S.stage;return`<button class="card stage" data-s="${i+1}" ${lock?'disabled':''}><span><b>ステージ${i+1}</b>　${n}</span><span>${i<S.stage?'★クリア':lock?'🔒':'挑戦'}</span></button>`}).join('');
+}
+$('b-stages').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)startBattle(+b.dataset.s)});
+function startBattle(s){
+  if(S.tickets<1){toast('バトル券がありません。今日の特訓をクリアしよう');return}
+  S.tickets--;save();const m=1+.35*(s-1),pb=1500+80*level();
+  B={s,m,money:0,wl:1,cannon:0,ents:[],eb:{hp:1000*m,max:1000*m},pb:{hp:pb,max:pb},cool:{},spawnT:2,boss:false,beam:0,last:performance.now()};
+  $('b-menu').hidden=true;$('b-field').hidden=false;
+  const ub=$('b-units');ub.innerHTML='';
+  for(const id of Object.keys(U).filter(owned)){const b=document.createElement('button');b.className='ubtn';b.dataset.u=id;b.appendChild(icon(id,44));
+    b.insertAdjacentHTML('beforeend',`<span>${U[id].cost}</span><i class="cool"></i>`);b.onclick=()=>deploy(id);ub.appendChild(b)}
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function deploy(id){if(!B)return;const d=U[id];if(B.money<d.cost||(B.cool[id]||0)>0)return;B.money-=d.cost;B.cool[id]=d.re;
+  B.ents.push({side:1,id,x:900,hp:stat(id,'hp'),atk:stat(id,'atk'),rng:d.rng,sp:d.sp,cd:d.cd,t:0,r:d.r,area:d.area,dy:Math.random()*14-7,ph:0,fl:0,sh:0})}
+function spawnEnemy(k){const d=E[k];B.ents.push({side:-1,id:k,x:100,hp:d.hp*B.m,atk:d.atk*B.m,rng:d.rng,sp:d.sp,cd:d.cd,t:0,r:d.r,area:d.area,mo:d.mo,dy:Math.random()*14-7,ph:0,fl:0})}
+$('b-wallet').onclick=()=>{if(!B)return;const c=100*B.wl;if(B.wl>=8||B.money<c)return;B.money-=c;B.wl++};
+$('b-cannon').onclick=()=>{if(!B||B.cannon<1)return;B.cannon=0;B.beam=.4;const dmg=150+30*level();
+  for(const e of B.ents)if(e.side<0&&e.x>350){e.hp-=dmg;e.x=Math.max(100,e.x-90);e.fl=.2}};
+$('b-quit').onclick=()=>endBattle(false);
+function loop(now){if(!B)return;const dt=Math.min(.05,(now-B.last)/1000);B.last=now;step(dt);draw();if(B)raf=requestAnimationFrame(loop)}
+function step(dt){
+  const rate=25+15*B.wl,cap=300+200*B.wl;B.money=Math.min(cap,B.money+rate*dt);B.cannon=Math.min(1,B.cannon+dt/18);B.beam=Math.max(0,B.beam-dt);
+  for(const k in B.cool)B.cool[k]=Math.max(0,B.cool[k]-dt);
+  B.spawnT-=dt;if(B.spawnT<=0){B.spawnT=Math.max(1.6,4.2-.25*B.s);const pool=['mushi','mushi','care'];if(B.s>=3)pool.push('fugo');if(B.s>=5)pool.push('dorobo','care');if(B.s>=8)pool.push('fugo','dorobo');spawnEnemy(pool[Math.floor(Math.random()*pool.length)])}
+  if(B.s>=3&&!B.boss&&B.eb.hp<B.eb.max*.7){B.boss=true;spawnEnemy('boss');toast('サボり大王があらわれた！')}
+  for(const e of B.ents){if(e.hp<=0)continue;e.fl=Math.max(0,e.fl-dt);e.sh=Math.max(0,(e.sh||0)-dt);
+    const foes=B.ents.filter(o=>o.side!==e.side&&o.hp>0&&(e.side>0?o.x<=e.x+5:o.x>=e.x-5));
+    let tgt=null,dist=Infinity;for(const o of foes){const dd=Math.abs(e.x-o.x);if(dd<dist){dist=dd;tgt=o}}
+    const bx=e.side>0?70:930,bd=Math.abs(e.x-bx);if(bd<dist){dist=bd;tgt=null}
+    if(dist<=e.rng+(tgt?tgt.r*.5:0)){e.t-=dt;if(e.t<=0){e.t=e.cd;e.sh=.12;
+        if(tgt&&e.area){for(const o of foes)if(Math.abs(e.x-o.x)<=e.rng+o.r){o.hp-=e.atk;o.fl=.15}}
+        else if(tgt){tgt.hp-=e.atk;tgt.fl=.15}
+        if(!tgt||e.area&&bd<=e.rng){(e.side>0?B.eb:B.pb).hp-=e.atk}}}
+    else{e.x-=e.side*e.sp*dt;e.ph+=dt*10;e.t=Math.min(e.t,.3)}}
+  for(const e of B.ents)if(e.hp<=0&&e.side<0&&!e.paid){e.paid=1;B.money=Math.min(cap,B.money+e.mo)}
+  B.ents=B.ents.filter(e=>e.hp>0);
+  if(B.eb.hp<=0)endBattle(true);else if(B.pb.hp<=0)endBattle(false);
+  if(!B)return;
+  $('b-money').textContent=`チョーク ${Math.floor(B.money)} / ${cap}`;
+  const wc=100*B.wl;$('b-wallet').textContent=B.wl>=8?'チョーク工場 MAX':`工場Lv${B.wl}→${B.wl+1}（${wc}）`;$('b-wallet').disabled=B.wl>=8||B.money<wc;
+  $('b-cannon').textContent=B.cannon>=1?'公式砲 発射！':`公式砲 ${Math.floor(B.cannon*100)}%`;$('b-cannon').disabled=B.cannon<1;
+  for(const b of document.querySelectorAll('.ubtn')){const d=U[b.dataset.u],cl=B.cool[b.dataset.u]||0;b.disabled=B.money<d.cost||cl>0;b.querySelector('.cool').style.height=(cl/d.re*100)+'%'}
+}
+function draw(){
+  const cv=$('cv'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#fbfaf4';c.fillRect(0,0,W,H);
+  c.strokeStyle='#dfe6f2';c.lineWidth=1;for(let x=0;x<W;x+=18){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=18){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  const g=H-46,sx=x=>x/1000*W;c.strokeStyle='#1f2533';c.lineWidth=3;c.beginPath();c.moveTo(0,g);c.lineTo(W,g);c.stroke();
+  // 敵の塔
+  const ex=sx(70);c.fillStyle='#3b3550';c.strokeStyle='#1f2533';c.beginPath();c.moveTo(ex-26,g);c.lineTo(ex-18,g-120);c.lineTo(ex+18,g-120);c.lineTo(ex+26,g);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#d93b40';for(let i=-1;i<=1;i++)c.fillRect(ex+i*12-4,g-132,8,12);c.fillStyle='#fff';c.font='800 13px "M PLUS Rounded 1c"';c.textAlign='center';c.fillText('サボり',ex,g-70);
+  // ノートの城
+  const px=sx(930);c.fillStyle='#ffffff';c.lineWidth=3;c.fillRect(px-26,g-130,52,130);c.strokeRect(px-26,g-130,52,130);
+  c.strokeStyle='#2f6fde';c.lineWidth=1.5;for(let y=g-110;y<g;y+=12){c.beginPath();c.moveTo(px-18,y);c.lineTo(px+22,y);c.stroke()}
+  c.strokeStyle='#1f2533';c.lineWidth=2;for(let y=g-122;y<g-4;y+=14){c.beginPath();c.arc(px-26,y,4,0,7);c.stroke()}
+  c.beginPath();c.moveTo(px,g-130);c.lineTo(px,g-158);c.stroke();c.fillStyle='#ffd84d';c.beginPath();c.moveTo(px,g-158);c.lineTo(px+22,g-150);c.lineTo(px,g-142);c.fill();c.stroke();
+  // 体力
+  const hb=(x,h,col)=>{c.fillStyle='#1f2533';c.font='800 13px "M PLUS Rounded 1c"';c.textAlign='center';c.fillText(Math.max(0,Math.ceil(h.hp))+' / '+Math.ceil(h.max),x,18);c.fillStyle='#e2e6ee';c.fillRect(x-40,24,80,7);c.fillStyle=col;c.fillRect(x-40,24,80*Math.max(0,h.hp/h.max),7)};
+  hb(Math.max(46,ex),B.eb,'#d93b40');hb(Math.min(W-46,px),B.pb,'#2f6fde');
+  if(B.beam>0){c.fillStyle=`rgba(255,216,77,${B.beam*1.8})`;c.fillRect(sx(350),g-60,px-sx(350),40)}
+  for(const e of [...B.ents].sort((a,b)=>a.dy-b.dy)){const d=e.side>0?U[e.id]:E[e.id];const y=g-e.r*1.15-2+e.dy*.4,x=sx(e.x)+(e.sh?-e.side*3:0);
+    if(e.side>0&&e.rng>100&&e.sh){c.strokeStyle='#1f2533';c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(x-e.r,y);c.lineTo(x-sx(e.rng)*.6,y-10);c.stroke();c.setLineDash([])}
+    drawBody(c,x,y,e.r,e.side>0?d.col:'#ffd9da','#1f2533',d.sym,e.side>0?d.sc:'#d93b40',e.ph,e.side<0,e.fl>0)}
+}
+function endBattle(win){
+  if(!B)return;cancelAnimationFrame(raf);const s=B.s;B=null;
+  if(win===null)return;
+  if(win){const xp=60*s,co=40*s;gain(xp,co);const first=s>S.stage;S.stage=Math.max(S.stage,s);
+    let msg='';if(s>=2&&!S.units.root){S.units.root={lv:1,plus:0};msg+='ルート剣士が仲間になった！<br>'}if(s>=4&&!S.units.pi){S.units.pi={lv:1,plus:0};msg+='パイ弓兵が仲間になった！<br>'}save();
+    overlay(`<h2 style="margin-top:0">勝利！</h2><p>ステージ${s}「${STAGES[s-1]}」${first?'初':''}クリア</p><p>経験値+${xp}　数学カン+${co}</p><p>${msg}</p><button class="big" id="ov-ok">OK</button>`,renderBattle)}
+  else{gain(15*s,0);overlay(`<h2 style="margin-top:0">敗北…</h2><p>キャラをレベルアップしてから再挑戦しよう。特訓で経験値を集めると強くなれます。</p><p>経験値+${15*s}</p><button class="big" id="ov-ok">OK</button>`,renderBattle)}
+}
+
+show('home');
+}
+</script>
+</body></html>
