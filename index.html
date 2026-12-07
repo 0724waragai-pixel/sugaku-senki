@@ -240,7 +240,8 @@ em.new{font-style:normal;font-size:11px;background:#ff4d6d;color:#fff;border-rad
     <select id="t-topic"></select>
     <p class="sub" style="margin-top:14px">記録の送信先（Google Apps Script のURLと合言葉）。入れると、記録・ノート写真が先生に届き、ショートカットでのアプリ制限が使えます。</p>
     <input id="t-api" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;margin-bottom:6px">
-    <input id="t-token" placeholder="合言葉" style="width:100%">
+    <input id="t-token" type="password" autocomplete="off" placeholder="合言葉" style="width:100%">
+    <p class="sub" id="t-state" style="margin-top:6px"></p>
     <button id="t-save" style="margin-top:8px">送信先を保存</button>
     <p class="sub" style="margin-top:14px">動作確認用：先生用の合言葉を入れると数学カンが3000増えます。</p><div class="row" style="gap:6px;margin-top:6px"><input id="t-pass" type="text" autocomplete="off" autocapitalize="off" placeholder="合言葉" style="flex:1"><button id="t-coin">数学カン＋3000</button></div>
   </details>
@@ -555,9 +556,9 @@ function renderHome(){
 function missionSub(k,v){if(k==='yoshu')return v?'確認問題 '+(v.ok?'正解':'不正解（解説を読んだ）'):`次のテーマ「${TOPICS[Math.min(S.topic+1,7)].n}」を読む`;
   if(v)return`${v.c}/${v.n}問 正解・${Math.round(v.t)}秒`;const f=(day().fail||{})[k];if(f)return`未クリア（前回 ${f.c}/${f.n}問）2ミス以上なのでやり直し`;return k==='school'?`第7章 因数分解 8問（今日のテーマ＋復習）`:`第7章 応用ミックス 6問`}
 $('h-go').onclick=()=>show('study');
-$('t-api').value=S.api||'';$('t-token').value=S.token||'';
+const tState=()=>{$('t-api').value='';$('t-token').value='';$('t-api').placeholder=S.api?'設定済み（変えるときだけ入力）':'https://script.google.com/macros/s/…/exec';$('t-token').placeholder=S.token?'設定済み（変えるときだけ入力）':'合言葉';$('t-state').textContent=(S.api&&S.token)?'✅ 送信先は設定済みです（内容は表示しません）':'まだ設定されていません'};tState();
 $('t-coin').onclick=()=>{const w=$('t-pass').value.trim().toLowerCase();if(w!=='sensei'){toast('合言葉がちがいます');return}$('t-pass').value='';S.coins+=3000;save();renderHome();toast('数学カンを3000増やしました')};
-$('t-save').onclick=()=>{S.api=$('t-api').value.trim();S.token=$('t-token').value.trim();save();toast('送信先を保存しました')};
+$('t-save').onclick=()=>{const a=$('t-api').value.trim(),t=$('t-token').value.trim();if(!a&&!t){toast('変更はありません');return}if(a)S.api=a;if(t)S.token=t;save();tState();toast('送信先を保存しました')};
 $('t-topic').onchange=e=>{S.topic=+e.target.value;save();toast('今日のテーマを変更しました')};
 
 /* ===== 特訓 ===== */
